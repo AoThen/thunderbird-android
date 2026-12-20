@@ -7,7 +7,7 @@ import net.thunderbird.core.featureflag.model.RemoteCatalogFetchFrequency
 @Serializable
 @ConsistentCopyVisibility
 data class RemoteCatalogConfig internal constructor(
-    val enabled: Boolean = true,
+    val enabled: Boolean = false,
     val fetchFrequency: RemoteCatalogFetchFrequency = RemoteCatalogFetchFrequency.Default,
     val lastFetch: LocalDateTime? = null,
     val cacheMetadata: RemoteCatalogCacheMetadata? = null,

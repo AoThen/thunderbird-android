@@ -169,7 +169,7 @@ dependencies {
     implementation(projects.feature.account.settings.impl)
 
     "fossImplementation"(projects.feature.funding.noop)
-    "fullImplementation"(projects.feature.funding.googleplay)
+    "fullImplementation"(projects.feature.funding.noop)
     implementation(projects.feature.migration.launcher.noop)
     implementation(projects.feature.onboarding.migration.noop)
     implementation(projects.feature.thundermail.api)
