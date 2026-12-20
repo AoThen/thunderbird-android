@@ -93,6 +93,13 @@ the type-resolved tasks; keep the settings of rules listed there in sync with `d
 configured in
 `build-plugin/plugin/src/main/kotlin/net/thunderbird/gradle/plugin/quality/detekt/DetektPlugin.kt`.
 
+#### Architecture rules
+
+Architecture conventions that detekt cannot check, such as the [MVI conventions](../architecture/ui-architecture.md)
+for ViewModels, contracts and screens, are enforced by [Konsist](https://docs.konsist.lemonappdev.com/) tests in
+`quality/konsist`. Run them with `./gradlew :quality:konsist:test`. Existing MVI violations are listed in
+`MviBaseline.kt`. Remove an entry when its violation is fixed, moved or deleted: the test fails on stale entries.
+
 ### Spotless
 
 [Spotless](https://github.com/diffplug/spotless) ensures consistent code formatting across the codebase:
@@ -220,7 +227,14 @@ The project uses GitHub Actions for continuous integration. Each pull request tr
 - Detekt issues
 - Spotless formatting
 
-The CI configuration is defined in the `.github/workflows` directory. The main workflow file is `android.yml`, which
-defines the CI pipeline for Android builds.
+The CI configuration is defined in the `.github/workflows` directory. Android builds run in `build-android.yml`, and
+tests, lint, detekt and Spotless run in `quality-checks.yml`.
+
+Changes to workflows are checked by `validate-workflows.yml`:
+
+- Docker images, actions or downloaded executables must be pinned via hash and not mutable labels (e.g. SHA for commits, SHA256 for docker, etc.), with the version as a trailing comment. For example, `uses: actions/checkout@<sha> # v7.0.1`. Action usage can be checked with `scripts/ci/validate-github-actions-pinned.sh`.
+- [actionlint](https://github.com/rhysd/actionlint) validates workflow syntax and expressions, and runs
+  [shellcheck](https://www.shellcheck.net/) on `run:` scripts. Run it locally from the repository root with `actionlint`
+  (shellcheck must be on your `PATH`).
 
 👉 See [Code Review Guide](code-review-guide.md) for PR expectations and etiquette.

@@ -1,11 +1,8 @@
 package net.thunderbird.core.common.state
 
 import kotlin.reflect.KClass
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,6 +10,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.yield
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.common.state.StateMachine.Transition
 import net.thunderbird.core.common.state.builder.StateMachineBuilderDsl
@@ -106,7 +104,6 @@ interface StateMachine<TState : Any, TEvent : Any> {
      * @property previousState The state of the state machine before the transition occurred.
      * @property newState The state of the state machine after the transition occurred.
      */
-    @OptIn(ExperimentalTime::class)
     data class StateTransitionRecord<TState : Any, TEvent : Any>(
         val transition: Transition<TState, TEvent>,
         val event: TEvent,
@@ -158,8 +155,8 @@ internal class DefaultStateMachine<TState : Any, TEvent : Any>(
 
     init {
         scope.launch {
-            // delay onEnter initialization so the viewModels are ready to receive the state
-            delay(500.milliseconds)
+            // on viewModelScope, yield() lets VM constructor finish and install listeners
+            yield()
             verbose { "StateMachine initialized with initial state: $initialState" }
             stateRegistrar[initialState::class]?.listeners?.onEnter?.invoke(null, null, currentStateSnapshot)
         }
@@ -217,8 +214,8 @@ internal class DefaultStateMachine<TState : Any, TEvent : Any>(
 
                 else -> {
                     info {
-                        "No transition defined for '${currentState::class.simpleName}' with event '$event', " +
-                            "or guard failed; Ignore event"
+                        "No transition defined for '${currentState::class.simpleName}' " +
+                            "with event '${event::class.simpleName}', or guard failed; Ignore event"
                     }
                     // No transition defined, or guard failed -> Ignore event
                     currentState

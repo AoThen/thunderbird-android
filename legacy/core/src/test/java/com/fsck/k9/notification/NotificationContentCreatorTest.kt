@@ -1,6 +1,5 @@
 package com.fsck.k9.notification
 
-import app.k9mail.core.android.common.contact.ContactRepository
 import app.k9mail.legacy.message.controller.MessageReference
 import app.k9mail.legacy.message.extractors.PreviewResult.PreviewType
 import assertk.assertThat
@@ -15,18 +14,20 @@ import com.fsck.k9.mail.ServerSettings
 import com.fsck.k9.mailstore.LocalMessage
 import net.thunderbird.core.android.account.Identity
 import net.thunderbird.core.android.account.LegacyAccount
+import net.thunderbird.core.android.common.contact.ContactRepository
 import net.thunderbird.core.android.testing.RobolectricTest
 import net.thunderbird.core.preference.display.visualSettings.message.list.DisplayMessageListSettings
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.stubbing
 
-private const val FOLDER_ID = 23L
+private val FOLDER_ID = FolderIdFactory.create()
 private const val UID = "42"
 private const val PREVIEW = "Message preview text"
 private const val SUBJECT = "Message subject"

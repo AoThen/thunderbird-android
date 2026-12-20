@@ -39,8 +39,8 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.message.MessageAttachment
 import net.thunderbird.feature.mail.message.MessageAttachmentContentId
 import net.thunderbird.feature.mail.message.MessageAttachmentDisplayName
+import net.thunderbird.feature.mail.message.MessageIdFactory
 import net.thunderbird.feature.mail.message.MimeType
-import net.thunderbird.legacy.logging.Log
 import okio.HashingSource
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
@@ -58,7 +58,6 @@ class AttachmentResolverTest : RobolectricTest() {
 
     @BeforeTest
     fun setUp() {
-        Log.logger = TestLogger()
         BinaryTempFileBody.setTempDirectory(folder.root)
     }
 
@@ -122,7 +121,7 @@ class AttachmentResolverTest : RobolectricTest() {
     @Test
     fun `resolveAttachmentFile should not delete the temporary file backing the part body`() {
         // Arrange
-        val body = BinaryTempFileBody("8bit").apply {
+        val body = BinaryTempFileBody("8bit", TestLogger()).apply {
             outputStream.use { it.write(CONTENT) }
         }
         val part = MimeBodyPart.create(body, "application/octet-stream")
@@ -533,7 +532,7 @@ class AttachmentResolverTest : RobolectricTest() {
             headerParameter(parameterName = "size") { disposition }
                 .isEqualTo("3")
             prop(MimeBodyPart::getContentId).isNull()
-            transform { MimeUtility.decodeBody(requireNotNull(it.body)).use { it.readBytes() } }
+            transform { MimeUtility.decodeBody(requireNotNull(it.body), TestLogger()).use { it.readBytes() } }
                 .isEqualTo("ABC".toByteArray(Charsets.US_ASCII))
         }
     }
@@ -685,9 +684,9 @@ class AttachmentResolverTest : RobolectricTest() {
         const val OTHER_ACCOUNT_UUID = "00000000-0000-4000-8000-000000000001"
         const val PART_ID = 1L
         const val OTHER_PART_ID = 2L
-        const val MESSAGE_ID = 10L
         const val MESSAGE_SERVER_ID = "message-server-id"
         const val MESSAGE_HEADER_ID = "<message-header-id@example.com>"
+        val MESSAGE_ID = MessageIdFactory.create()
         val ACCOUNT_ID = AccountIdFactory.of(ACCOUNT_UUID)
         val OTHER_ACCOUNT_ID = AccountIdFactory.of(OTHER_ACCOUNT_UUID)
         val CONTENT = "ABC".toByteArray(Charsets.US_ASCII)

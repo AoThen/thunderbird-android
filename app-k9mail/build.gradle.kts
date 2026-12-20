@@ -18,7 +18,7 @@ android {
         testApplicationId = "com.fsck.k9.tests"
 
         versionCode = 39004
-        versionName = "27.0"
+        versionName = "28.0"
         versionNameSuffix = "a1"
 
         buildConfigField("String", "CLIENT_INFO_APP_NAME", "\"K-9 Mail\"")
@@ -100,15 +100,19 @@ android {
         val minify = providers.gradleProperty("minify")
             .map(String::toBoolean)
             .orElse(true)
+        val proguardRules = isolated.rootProject.projectDirectory
+            .file("config/proguard/proguard-rules.pro").asFile
         release {
             signingConfig = signingConfigs.getByName("release")
 
             isMinifyEnabled = minify.get()
             isShrinkResources = minify.get()
 
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
+            setProguardFiles(
+                listOf(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    proguardRules,
+                ),
             )
         }
 
@@ -127,6 +131,7 @@ android {
         create("foss") {
             dimension = "app"
             buildConfigField("String", "PRODUCT_FLAVOR_APP", "\"foss\"")
+            proguardFiles(isolated.rootProject.projectDirectory.file("config/proguard/proguard-rules-foss.pro").asFile)
         }
 
         create("full") {
@@ -172,9 +177,6 @@ dependencies {
     "fullImplementation"(projects.feature.funding.noop)
     implementation(projects.feature.migration.launcher.noop)
     implementation(projects.feature.onboarding.migration.noop)
-    implementation(projects.feature.thundermail.api)
-    implementation(projects.feature.thundermail.k9mail)
-    implementation(projects.feature.thundermail.api)
     implementation(projects.feature.telemetry.noop)
     implementation(projects.feature.widget.messageList)
     implementation(projects.feature.widget.messageListGlance)
@@ -189,12 +191,13 @@ dependencies {
     // Required for DependencyInjectionTest
     testImplementation(projects.feature.account.api)
     testImplementation(projects.feature.account.common)
-    testImplementation(projects.feature.thundermail.internal.common)
     testImplementation(projects.plugins.openpgpApiLib.openpgpApi)
     testImplementation(projects.feature.changelog.api)
     testImplementation(projects.feature.changelog.internal)
+    testImplementation(projects.feature.thundermail.internal)
 
     testImplementation(libs.appauth)
+    testImplementation(libs.robolectric)
 
     baselineProfile(projects.appK9mail.benchmarks)
 }

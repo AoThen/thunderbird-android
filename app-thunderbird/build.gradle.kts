@@ -18,7 +18,7 @@ android {
         testApplicationId = "net.thunderbird.android.tests"
 
         versionCode = 4
-        versionName = "27.0"
+        versionName = "28.0"
 
         buildConfigField("String", "CLIENT_INFO_APP_NAME", "\"Thunderbird for Android\"")
 
@@ -99,6 +99,8 @@ android {
         val minify = providers.gradleProperty("minify")
             .map(String::toBoolean)
             .orElse(true)
+        val proguardRules = isolated.rootProject.projectDirectory
+            .file("config/proguard/proguard-rules.pro").asFile
         release {
             signingConfig = signingConfigs.getByName("release")
 
@@ -106,9 +108,11 @@ android {
             isShrinkResources = minify.get()
             isDebuggable = false
 
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
+            setProguardFiles(
+                listOf(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    proguardRules,
+                ),
             )
 
             buildConfigField("String", "GLEAN_RELEASE_CHANNEL", "\"release\"")
@@ -128,9 +132,11 @@ android {
 
             matchingFallbacks += listOf("release")
 
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
+            setProguardFiles(
+                listOf(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    proguardRules,
+                ),
             )
 
             buildConfigField("String", "GLEAN_RELEASE_CHANNEL", "\"beta\"")
@@ -150,9 +156,11 @@ android {
 
             matchingFallbacks += listOf("release")
 
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
+            setProguardFiles(
+                listOf(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    proguardRules,
+                ),
             )
 
             // See https://bugzilla.mozilla.org/show_bug.cgi?id=1918151
@@ -179,6 +187,7 @@ android {
         create("foss") {
             dimension = "app"
             buildConfigField("String", "PRODUCT_FLAVOR_APP", "\"foss\"")
+            proguardFiles(isolated.rootProject.projectDirectory.file("config/proguard/proguard-rules-foss.pro").asFile)
         }
 
         create("full") {
@@ -267,8 +276,6 @@ dependencies {
 
     implementation(projects.feature.onboarding.migration.thunderbird)
     implementation(projects.feature.migration.launcher.thunderbird)
-    implementation(projects.feature.thundermail.api)
-    implementation(projects.feature.thundermail.thunderbird)
 
     // TODO remove once OAuth ids have been moved from TBD to TBA
     releaseImplementation(libs.appauth)
@@ -276,11 +283,12 @@ dependencies {
     // Required for DependencyInjectionTest
     testImplementation(projects.feature.account.api)
     testImplementation(projects.feature.account.common)
-    testImplementation(projects.feature.thundermail.internal.common)
     testImplementation(projects.plugins.openpgpApiLib.openpgpApi)
     testImplementation(projects.feature.changelog.internal)
+    testImplementation(projects.feature.thundermail.internal)
 
     testImplementation(libs.appauth)
+    testImplementation(libs.robolectric)
 
     baselineProfile(projects.appThunderbird.benchmarks)
 }

@@ -11,7 +11,6 @@ import com.eygraber.uri.toKmpUri
 import java.io.IOException
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import net.thunderbird.components.core.outcome.Outcome
@@ -23,10 +22,10 @@ import net.thunderbird.core.file.MimeTypeResolver
 import net.thunderbird.core.testing.TestClock
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.avatar.data.AvatarDataContract
+import net.thunderbird.feature.account.avatar.data.fake.FakeDirectoryProvider
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
-@OptIn(ExperimentalTime::class)
 class LocalAvatarImageDataSourceTest {
 
     @JvmField

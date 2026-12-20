@@ -3,10 +3,10 @@ package com.fsck.k9.notification
 import android.app.Notification
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import app.k9mail.core.android.common.provider.NotificationIconResourceProvider
 import com.fsck.k9.mailstore.LocalFolder
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
+import net.thunderbird.core.android.common.provider.NotificationIconResourceProvider
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 
@@ -26,11 +26,11 @@ internal class SyncNotificationController(
         val tickerText = resourceProvider.sendingMailBody(accountName)
 
         val notificationId = getNotificationId(accountId)
-        val outboxFolderId = outboxFolderManager
-            .getOutboxFolderIdSync(accountId)
-            .takeIf { it != -1L }
-            ?: error("Outbox folder not configured")
-        val showMessageListPendingIntent = actionBuilder.createViewFolderPendingIntent(accountId, outboxFolderId)
+        val outboxFolderId = outboxFolderManager.getOutboxFolderIdSync(accountId)
+        val showMessageListPendingIntent = actionBuilder.createViewFolderPendingIntent(
+            accountId,
+            outboxFolderId,
+        )
 
         val notificationBuilder = notificationHelper
             .createNotificationBuilder(
@@ -63,7 +63,7 @@ internal class SyncNotificationController(
     fun showFetchingMailNotification(accountId: AccountId, folder: LocalFolder) {
         val account = accountManager.findById(accountId) ?: return
         val accountName = account.profile.name
-        val folderId = folder.databaseId
+        val folderId = folder.folderId
         val folderName = folder.name
         val tickerText = resourceProvider.checkingMailTicker(accountName, folderName)
         val title = resourceProvider.checkingMailTitle()
@@ -72,7 +72,10 @@ internal class SyncNotificationController(
         val text = accountName + resourceProvider.checkingMailSeparator() + folderName
 
         val notificationId = getNotificationId(accountId)
-        val showMessageListPendingIntent = actionBuilder.createViewFolderPendingIntent(accountId, folderId)
+        val showMessageListPendingIntent = actionBuilder.createViewFolderPendingIntent(
+            accountId,
+            folderId,
+        )
 
         val notificationBuilder = notificationHelper
             .createNotificationBuilder(
